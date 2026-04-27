@@ -1,220 +1,190 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Additive Cipher</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Additive Cipher - Alice & Bob</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column; /* কপিরাইট নিচে রাখার জন্য */
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            width: 380px;
+            text-align: center;
+        }
+        h2 { color: #2c3e50; border-bottom: 2px solid #f1c40f; padding-bottom: 10px; }
+        .input-group { text-align: left; margin: 15px 0; }
+        label { font-weight: bold; color: #34495e; display: block; margin-bottom: 5px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .btn-box { display: flex; gap: 10px; margin-top: 20px; }
+        button {
+            flex: 1;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            transition: 0.3s;
+            color: white;
+        }
+        .enc-btn { background-color: #e67e22; }
+        .dec-btn { background-color: #2980b9; }
+        .calc-btn { 
+            background-color: #7f8c8d; 
+            margin-top: 15px; 
+            width: 100%; 
+            font-size: 13px;
+            padding: 10px;
+        }
+        .enc-btn:hover { background-color: #d35400; }
+        .dec-btn:hover { background-color: #1c5980; }
+        
+        .result-area {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px dashed #f1c40f;
+            border-radius: 6px;
+            min-height: 40px;
+            font-weight: bold;
+            word-wrap: break-word;
+            color: #856404;
+        }
+        .calc-box {
+            display: none;
+            margin-top: 15px;
+            padding: 10px;
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.85em;
+            text-align: left;
+            max-height: 180px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            color: #444;
+        }
 
-<style>
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(135deg, #dfe9f3, #ffffff);
-    margin: 0;
-  }
-
-  header {
-    background: #000;
-    color: #fff;
-    text-align: center;
-    padding: 18px;
-    font-size: 28px;
-    font-weight: bold;
-  }
-
-  .container {
-    max-width: 600px;
-    margin: 40px auto;
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-  }
-
-  h3 {
-    color: #333;
-    margin-bottom: 8px;
-  }
-
-  input {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    font-size: 15px;
-    border-radius: 6px;
-    border: 1px solid #ccc;
-    transition: 0.3s;
-  }
-
-  input:focus {
-    border-color: #000;
-    outline: none;
-    box-shadow: 0 0 5px rgba(0,0,0,0.2);
-  }
-
-  button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 12px;
-    font-size: 16px;
-    border: none;
-    border-radius: 6px;
-    background: #000;
-    color: white;
-    cursor: pointer;
-    transition: 0.3s;
-  }
-
-  button:hover {
-    background: #333;
-    transform: scale(1.02);
-  }
-
-  .output {
-    margin-top: 15px;
-    padding: 10px;
-    background: #f0fff0;
-    border-left: 5px solid green;
-    font-weight: bold;
-    color: #2e7d32;
-    border-radius: 5px;
-  }
-
-  .calc {
-    margin-top: 15px;
-    background: #f9f9f9;
-    padding: 12px;
-    border-left: 5px solid #007bff;
-    white-space: pre-line;
-    display: none;
-    border-radius: 5px;
-    font-size: 14px;
-  }
-
-  hr {
-    margin: 25px 0;
-    border: none;
-    border-top: 1px solid #ddd;
-  }
-</style>
+        /* Copyright Section Style */
+        .footer {
+            margin-top: 20px;
+            font-size: 0.85em;
+            color: #7f8c8d;
+        }
+        .footer b {
+            color: #2c3e50;
+        }
+    </style>
 </head>
-
 <body>
 
-<header>Additive Cipher (Z₍26₎)</header>
-
 <div class="container">
+    <h2>Additive Cipher</h2>
+    <p style="font-size: 0.9em; color: #666;">Z<sub>26</sub> (Alphabet-based Encryption)</p>
+    
+    <div class="input-group">
+        <label>Message (P or C):</label>
+        <input type="text" id="userInput" placeholder="Enter message...">
+    </div>
+    
+    <div class="input-group">
+        <label>Key (k):</label>
+        <input type="number" id="shiftKey" value="15">
+    </div>
 
-<h3>Encryption</h3>
-<input type="text" id="text" placeholder="Enter plain text">
-<input type="number" id="key" placeholder="Enter key">
-<button onclick="encrypt()">Encrypt</button>
+    <div class="btn-box">
+        <button class="enc-btn" onclick="processCipher('encrypt')">Alice (Encrypt)</button>
+        <button class="dec-btn" onclick="processCipher('decrypt')">Bob (Decrypt)</button>
+    </div>
 
-<div class="output" id="output"></div>
+    <div class="result-area" id="resultDisplay">
+        Output shows here...
+    </div>
 
-<hr>
+    <button class="calc-btn" onclick="toggleCalc()">Show Calculation</button>
+    <div class="calc-box" id="calculation"></div>
+</div>
 
-<h3>Decryption</h3>
-<input type="text" id="receivedCipher" placeholder="Enter cipher text">
-<input type="number" id="key2" placeholder="Enter key">
-<button onclick="decrypt()">Decrypt</button>
-
-<div class="output" id="plainOut"></div>
-
-<button onclick="toggleCalc()">Show Calculation</button>
-<div class="calc" id="calculation"></div>
-
+<div class="footer">
+    &copy; 2026 Developed by <b>Mugdho Saha</b>
 </div>
 
 <script>
-let lastSteps = "";
-let calcVisible = false;
+    let lastSteps = "";
 
-function charToNum(c){
-  return c.charCodeAt(0) - 97;
-}
+    function processCipher(mode) {
+        const inputField = document.getElementById('userInput');
+        const text = inputField.value.toLowerCase();
+        const key = parseInt(document.getElementById('shiftKey').value);
+        const display = document.getElementById('resultDisplay');
+        const calcDisplay = document.getElementById('calculation');
 
-function numToChar(n){
-  return String.fromCharCode((n % 26) + 97);
-}
+        if (!text || isNaN(key)) {
+            display.innerText = "Error: Please enter text and key!";
+            return;
+        }
 
-function encrypt(){
-  let text = document.getElementById("text").value.toLowerCase();
-  let key = parseInt(document.getElementById("key").value);
+        let result = "";
+        let steps = mode === 'encrypt' ? "Encryption Steps (P → C):\n" : "Decryption Steps (C → P):\n";
 
-  if(isNaN(key)){
-    alert("Please enter a valid key");
-    return;
-  }
+        for (let i = 0; i < text.length; i++) {
+            let c = text[i];
+            if (c >= 'a' && c <= 'z') {
+                let p = c.charCodeAt(0) - 97;
+                let resNum;
+                
+                if (mode === 'encrypt') {
+                    resNum = (p + key) % 26;
+                } else {
+                    resNum = (p - key + 26) % 26;
+                }
 
-  let result = "";
-  let steps = "Encryption Steps:\n";
+                let resChar = String.fromCharCode(resNum + 97);
+                steps += `${c}(${p}) ${mode === 'encrypt' ? '+' : '-'} ${key} mod 26 = ${resNum} → ${resChar}\n`;
+                result += resChar;
+            } else {
+                result += c;
+            }
+        }
 
-  for(let i=0;i<text.length;i++){
-    let c = text[i];
+        if (mode === 'encrypt') {
+            display.innerHTML = `Ciphertext (C): <br> <span style="font-size: 1.2em; color: #d35400;">${result}</span>`;
+        } else {
+            display.innerHTML = `Plaintext (P): <br> <span style="font-size: 1.2em; color: #1c5980;">${result}</span>`;
+        }
 
-    if(c >= 'a' && c <= 'z'){
-      let p = charToNum(c);
-      let enc = (p + key) % 26;
-      let ch = numToChar(enc);
+        inputField.value = result;
 
-      steps += `${c} → ${p} → (${p}+${key}) mod 26 = ${enc} → ${ch}\n`;
-      result += ch;
-    } else {
-      result += c;
+        lastSteps = steps;
+        calcDisplay.innerText = lastSteps;
     }
-  }
 
-  document.getElementById("output").innerText = "Cipher Text: " + result;
-  lastSteps = steps;
-  updateCalc();
-}
-
-function decrypt(){
-  let text = document.getElementById("receivedCipher").value.toLowerCase();
-  let key = parseInt(document.getElementById("key2").value);
-
-  if(isNaN(key)){
-    alert("Please enter a valid key");
-    return;
-  }
-
-  let plain = "";
-  let steps = "Decryption Steps:\n";
-
-  for(let i=0;i<text.length;i++){
-    let c = text[i];
-
-    if(c >= 'a' && c <= 'z'){
-      let p = charToNum(c);
-      let dec = (p - key + 26) % 26;
-      let ch = numToChar(dec);
-
-      steps += `${c} → ${p} → (${p}-${key}) mod 26 = ${dec} → ${ch}\n`;
-      plain += ch;
-    } else {
-      plain += c;
+    function toggleCalc() {
+        const box = document.getElementById('calculation');
+        box.style.display = (box.style.display === "block") ? "none" : "block";
+        if (box.style.display === "block" && !lastSteps) {
+            box.innerText = "No calculation steps available yet.";
+        }
     }
-  }
-
-  document.getElementById("plainOut").innerText = "Recovered Plaintext: " + plain;
-  lastSteps = steps;
-  updateCalc();
-}
-
-function toggleCalc(){
-  calcVisible = !calcVisible;
-  updateCalc();
-}
-
-function updateCalc(){
-  let box = document.getElementById("calculation");
-
-  if(calcVisible){
-    box.style.display = "block";
-    box.innerText = lastSteps;
-  } else {
-    box.style.display = "none";
-  }
-}
 </script>
 
 </body>
