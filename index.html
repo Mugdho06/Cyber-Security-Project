@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Additive Cipher</title>
+
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #dfe9f3, #ffffff);
+    margin: 0;
+  }
+
+  header {
+    background: #000;
+    color: #fff;
+    text-align: center;
+    padding: 18px;
+    font-size: 28px;
+    font-weight: bold;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  h3 {
+    color: #333;
+    margin-bottom: 8px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    transition: 0.3s;
+  }
+
+  input:focus {
+    border-color: #000;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0,0,0,0.2);
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    background: #000;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #333;
+    transform: scale(1.02);
+  }
+
+  .output {
+    margin-top: 15px;
+    padding: 10px;
+    background: #f0fff0;
+    border-left: 5px solid green;
+    font-weight: bold;
+    color: #2e7d32;
+    border-radius: 5px;
+  }
+
+  .calc {
+    margin-top: 15px;
+    background: #f9f9f9;
+    padding: 12px;
+    border-left: 5px solid #007bff;
+    white-space: pre-line;
+    display: none;
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  hr {
+    margin: 25px 0;
+    border: none;
+    border-top: 1px solid #ddd;
+  }
+</style>
+</head>
+
+<body>
+
+<header>Additive Cipher (Z₍26₎)</header>
+
+<div class="container">
+
+<h3>Encryption</h3>
+<input type="text" id="text" placeholder="Enter plain text">
+<input type="number" id="key" placeholder="Enter key">
+<button onclick="encrypt()">Encrypt</button>
+
+<div class="output" id="output"></div>
+
+<hr>
+
+<h3>Decryption</h3>
+<input type="text" id="receivedCipher" placeholder="Enter cipher text">
+<input type="number" id="key2" placeholder="Enter key">
+<button onclick="decrypt()">Decrypt</button>
+
+<div class="output" id="plainOut"></div>
+
+<button onclick="toggleCalc()">Show Calculation</button>
+<div class="calc" id="calculation"></div>
+
+</div>
+
+<script>
+let lastSteps = "";
+let calcVisible = false;
+
+function charToNum(c){
+  return c.charCodeAt(0) - 97;
+}
+
+function numToChar(n){
+  return String.fromCharCode((n % 26) + 97);
+}
+
+function encrypt(){
+  let text = document.getElementById("text").value.toLowerCase();
+  let key = parseInt(document.getElementById("key").value);
+
+  if(isNaN(key)){
+    alert("Please enter a valid key");
+    return;
+  }
+
+  let result = "";
+  let steps = "Encryption Steps:\n";
+
+  for(let i=0;i<text.length;i++){
+    let c = text[i];
+
+    if(c >= 'a' && c <= 'z'){
+      let p = charToNum(c);
+      let enc = (p + key) % 26;
+      let ch = numToChar(enc);
+
+      steps += `${c} → ${p} → (${p}+${key}) mod 26 = ${enc} → ${ch}\n`;
+      result += ch;
+    } else {
+      result += c;
+    }
+  }
+
+  document.getElementById("output").innerText = "Cipher Text: " + result;
+  lastSteps = steps;
+  updateCalc();
+}
+
+function decrypt(){
+  let text = document.getElementById("receivedCipher").value.toLowerCase();
+  let key = parseInt(document.getElementById("key2").value);
+
+  if(isNaN(key)){
+    alert("Please enter a valid key");
+    return;
+  }
+
+  let plain = "";
+  let steps = "Decryption Steps:\n";
+
+  for(let i=0;i<text.length;i++){
+    let c = text[i];
+
+    if(c >= 'a' && c <= 'z'){
+      let p = charToNum(c);
+      let dec = (p - key + 26) % 26;
+      let ch = numToChar(dec);
+
+      steps += `${c} → ${p} → (${p}-${key}) mod 26 = ${dec} → ${ch}\n`;
+      plain += ch;
+    } else {
+      plain += c;
+    }
+  }
+
+  document.getElementById("plainOut").innerText = "Recovered Plaintext: " + plain;
+  lastSteps = steps;
+  updateCalc();
+}
+
+function toggleCalc(){
+  calcVisible = !calcVisible;
+  updateCalc();
+}
+
+function updateCalc(){
+  let box = document.getElementById("calculation");
+
+  if(calcVisible){
+    box.style.display = "block";
+    box.innerText = lastSteps;
+  } else {
+    box.style.display = "none";
+  }
+}
+</script>
+
+</body>
+</html>
