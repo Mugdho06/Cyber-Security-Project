@@ -1,191 +1,553 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Additive Cipher - Alice & Bob</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            display: flex;
-            flex-direction: column; /* কপিরাইট নিচে রাখার জন্য */
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            width: 380px;
-            text-align: center;
-        }
-        h2 { color: #2c3e50; border-bottom: 2px solid #f1c40f; padding-bottom: 10px; }
-        .input-group { text-align: left; margin: 15px 0; }
-        label { font-weight: bold; color: #34495e; display: block; margin-bottom: 5px; }
-        input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 16px;
-        }
-        .btn-box { display: flex; gap: 10px; margin-top: 20px; }
-        button {
-            flex: 1;
-            padding: 12px;
-            cursor: pointer;
-            font-weight: bold;
-            border: none;
-            border-radius: 6px;
-            transition: 0.3s;
-            color: white;
-        }
-        .enc-btn { background-color: #e67e22; }
-        .dec-btn { background-color: #2980b9; }
-        .calc-btn { 
-            background-color: #7f8c8d; 
-            margin-top: 15px; 
-            width: 100%; 
-            font-size: 13px;
-            padding: 10px;
-        }
-        .enc-btn:hover { background-color: #d35400; }
-        .dec-btn:hover { background-color: #1c5980; }
-        
-        .result-area {
-            margin-top: 20px;
-            padding: 15px;
-            background: #fff3cd;
-            border: 1px dashed #f1c40f;
-            border-radius: 6px;
-            min-height: 40px;
-            font-weight: bold;
-            word-wrap: break-word;
-            color: #856404;
-        }
-        .calc-box {
-            display: none;
-            margin-top: 15px;
-            padding: 10px;
-            background: #fdfdfd;
-            border: 1px solid #eee;
-            border-radius: 6px;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 0.85em;
-            text-align: left;
-            max-height: 180px;
-            overflow-y: auto;
-            white-space: pre-wrap;
-            color: #444;
-        }
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ADDITIVE CIPHER</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Orbitron:wght@700;900&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Copyright Section Style */
-        .footer {
-            margin-top: 20px;
-            font-size: 0.85em;
-            color: #7f8c8d;
-        }
-        .footer b {
-            color: #2c3e50;
-        }
-    </style>
+    :root {
+      --bg:        #05080f;
+      --card:      #0b0f1a;
+      --gold:      #e8a020;
+      --gold2:     #ffc84a;
+      --cyan:      #00d4ff;
+      --cyan2:     #7feeff;
+      --green:     #00e896;
+      --red:       #ff4f6a;
+      --text:      #f0f4ff;
+      --text-md:   #8da4c0;
+      --text-dim:  #3a506a;
+      --enc-val:   #ffc84a;
+      --dec-val:   #00d4ff;
+      --border:    rgba(232, 160, 32, 0.22);
+      --input-bg:  #080c16;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Exo 2', sans-serif;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════════
+       BACKGROUND — Scrolling Terminal
+    ══════════════════════════════════ */
+    #terminal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .term-col {
+      position: absolute;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0px;
+      animation: scrollUp linear infinite;
+      font-family: 'Fira Code', monospace;
+      font-size: 11.5px;
+      line-height: 1.75;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+    }
+    @keyframes scrollUp {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-50%); }
+    }
+    .term-line { padding: 0 6px; opacity: 0.38; }
+    .term-line.hl { opacity: 0.72; }
+    .c-gold   { color: #c8880a; }
+    .c-cyan   { color: #008eaa; }
+    .c-green  { color: #00804a; }
+    .c-gray   { color: #2a4050; }
+    .c-purple { color: #6040a0; }
+    .c-red    { color: #882030; }
+
+    /* deep vignette over the terminal */
+    #terminal-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 70% at 50% 50%, rgba(5,8,15,0.55) 0%, rgba(5,8,15,0.94) 100%);
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════
+       CARD
+    ══════════════════════════════════ */
+    .card {
+      position: relative;
+      z-index: 20;
+      width: 480px;
+      background: rgba(9, 13, 24, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 38px 36px 30px;
+      box-shadow:
+        0 0 0 1px rgba(232,160,32,0.07),
+        0 2px 0 rgba(232,160,32,0.18) inset,
+        0 32px 80px rgba(0,0,0,0.85);
+      backdrop-filter: blur(10px);
+      animation: cardIn .6s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(28px) scale(.97); }
+      to   { opacity:1; transform:translateY(0) scale(1); }
+    }
+
+    /* gold top bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 40px; right: 40px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold) 35%, var(--gold2) 65%, transparent);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* corner brackets */
+    .bracket { position: absolute; width: 14px; height: 14px; }
+    .bracket.tl { top:10px; left:12px; border-top:1.5px solid var(--gold); border-left:1.5px solid var(--gold); }
+    .bracket.tr { top:10px; right:12px; border-top:1.5px solid var(--gold); border-right:1.5px solid var(--gold); }
+    .bracket.bl { bottom:10px; left:12px; border-bottom:1.5px solid var(--gold); border-left:1.5px solid var(--gold); }
+    .bracket.br { bottom:10px; right:12px; border-bottom:1.5px solid var(--gold); border-right:1.5px solid var(--gold); }
+
+    /* ══════════════════════════════════
+       HEADER
+    ══════════════════════════════════ */
+    .header { text-align: center; margin-bottom: 30px; }
+    .header .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(232,160,32,0.1);
+      border: 1px solid rgba(232,160,32,0.25);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.68rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-bottom: 12px;
+    }
+    .header .badge::before { content: '●'; font-size: 0.5rem; color: var(--green); }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+    .header h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--gold), var(--gold2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header .sub {
+      margin-top: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      letter-spacing: 0.18em;
+    }
+    .hline {
+      width: 56px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 12px auto 0;
+    }
+
+    /* ══════════════════════════════════
+       FIELDS
+    ══════════════════════════════════ */
+    .field { margin-bottom: 18px; }
+    label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-family: 'Fira Code', monospace;
+    }
+    label .lbracket { color: var(--text-dim); font-size: 0.7rem; }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid rgba(232,160,32,0.15);
+      border-radius: 9px;
+      padding: 14px 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .22s, box-shadow .22s;
+      caret-color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    input::placeholder { color: #1e3048; }
+    input:focus {
+      border-color: rgba(232,160,32,0.5);
+      box-shadow: 0 0 0 3px rgba(232,160,32,0.08);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    /* ══════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════ */
+    .btn-row { display: flex; gap: 13px; margin-top: 6px; }
+    .btn {
+      flex: 1; padding: 15px 10px;
+      border: none; border-radius: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: transform .15s, box-shadow .2s, opacity .2s;
+    }
+    .btn::before {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+      transition: left 0.45s ease;
+    }
+    .btn:hover:not(:disabled)::before { left: 160%; }
+
+    .btn-enc {
+      background: linear-gradient(135deg, #b86000, #e8a020, #ffc84a);
+      color: #0a0600;
+      box-shadow: 0 4px 20px rgba(232,160,32,0.35);
+    }
+    .btn-dec {
+      background: linear-gradient(135deg, #005580, #00a8cc, #00d4ff);
+      color: #001820;
+      box-shadow: 0 4px 20px rgba(0,200,255,0.3);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-enc:hover:not(:disabled) { box-shadow: 0 7px 28px rgba(232,160,32,0.55); }
+    .btn-dec:hover:not(:disabled) { box-shadow: 0 7px 28px rgba(0,200,255,0.5); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    /* ══════════════════════════════════
+       HINT
+    ══════════════════════════════════ */
+    .hint {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      min-height: 18px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    /* ══════════════════════════════════
+       RESULT
+    ══════════════════════════════════ */
+    .result {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      border: 1px solid rgba(232,160,32,0.12);
+      min-height: 64px;
+      font-family: 'Fira Code', monospace;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      word-break: break-all;
+      line-height: 1.6;
+      transition: border-color .25s;
+    }
+    .result.active { border-color: rgba(232,160,32,0.3); }
+    .result .rtag {
+      font-size: 0.62rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .result .rval {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      display: block;
+    }
+    .rval.enc { color: var(--enc-val); text-shadow: 0 0 14px rgba(255,200,74,0.35); }
+    .rval.dec { color: var(--dec-val); text-shadow: 0 0 14px rgba(0,212,255,0.35); }
+
+    /* ══════════════════════════════════
+       CALC
+    ══════════════════════════════════ */
+    .calc-toggle {
+      width: 100%; margin-top: 14px;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid rgba(232,160,32,0.13);
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+    .calc-toggle:hover { border-color: var(--gold); color: var(--gold); }
+
+    .calc-box {
+      display: none;
+      margin-top: 10px;
+      padding: 14px 16px;
+      background: #060a12;
+      border: 1px solid rgba(232,160,32,0.1);
+      border-radius: 9px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: #3a6845;
+      white-space: pre-wrap;
+      max-height: 155px;
+      overflow-y: auto;
+      line-height: 1.8;
+    }
+    .calc-box::-webkit-scrollbar { width: 3px; }
+    .calc-box::-webkit-scrollbar-track { background: transparent; }
+    .calc-box::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ══════════════════════════════════
+       FOOTER
+    ══════════════════════════════════ */
+    .footer {
+      position: relative; z-index: 20;
+      margin-top: 18px;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px ;
+      color: #3a5568;
+      letter-spacing: 0.12em;
+    }
+    .footer span { color: #3a5568; }
+  </style>
 </head>
 <body>
 
-<div class="container">
-    <h2>Additive Cipher</h2>
-    <p style="font-size: 0.9em; color: #666;">Z<sub>26</sub> (Alphabet-based Encryption)</p>
-    
-    <div class="input-group">
-        <label>Message (P or C):</label>
-        <input type="text" id="userInput" placeholder="Enter message...">
-    </div>
-    
-    <div class="input-group">
-        <label>Key (k):</label>
-        <input type="number" id="shiftKey" value="15">
-    </div>
+<!-- ══ TERMINAL BACKGROUND ══ -->
+<div id="terminal-bg"></div>
 
-    <div class="btn-box">
-        <button class="enc-btn" onclick="processCipher('encrypt')">Alice (Encrypt)</button>
-        <button class="dec-btn" onclick="processCipher('decrypt')">Bob (Decrypt)</button>
-    </div>
+<!-- ══ CARD ══ -->
+<div class="card">
+  <div class="bracket tl"></div>
+  <div class="bracket tr"></div>
+  <div class="bracket bl"></div>
+  <div class="bracket br"></div>
 
-    <div class="result-area" id="resultDisplay">
-        Output shows here...
-    </div>
+  <div class="header">
+    <div class="badge">CRYPTO SYSTEM ACTIVE</div>
+    <h1>ADDITIVE <em>CIPHER</em></h1>
+    <p class="sub">Z₂₆ (Alphabet-based Encryption)</p>Z26 
+    <div class="hline"></div>
+  </div>
 
-    <button class="calc-btn" onclick="toggleCalc()">Show Calculation</button>
-    <div class="calc-box" id="calculation"></div>
+  <div class="field">
+    <label><span class="lbracket"></span> Message</label>
+    <input type="text" id="userInput" placeholder="Enter plaintext or ciphertext…" oninput="onInputChange()"/>
+  </div>
+
+  <div class="field">
+    <label><span class="lbracket"></span> Key </label>
+    <input type="number" id="shiftKey" value="15" oninput="onInputChange()"/>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-enc" id="encBtn" onclick="processCipher('encrypt')">Encrypt</button>
+    <button class="btn btn-dec" id="decBtn" onclick="processCipher('decrypt')">Decrypt</button>
+  </div>
+
+  <div class="hint" id="hintText"></div>
+  <div class="result" id="resultDisplay">Output appears here…</div>
+
+  <button class="calc-toggle" onclick="toggleCalc()">[ SHOW CALCULATION STEPS ]</button>
+  <div class="calc-box" id="calculation"></div>
 </div>
 
-<div class="footer">
-    &copy; 2026 Developed by <b>Mugdho Saha</b>
-</div>
+<div class="footer">© 2026 Developed by&nbsp;·&nbsp;<span>Mugdho Saha</span></div>
 
 <script>
-    let lastSteps = "";
+/* ══════════════════════════════════════════════════
+   TERMINAL BACKGROUND GENERATOR
+══════════════════════════════════════════════════ */
+(function () {
+  const container = document.getElementById('terminal-bg');
+  const W = window.innerWidth;
+  const H = window.innerHeight;
 
-    function processCipher(mode) {
-        const inputField = document.getElementById('userInput');
-        const text = inputField.value.toLowerCase();
-        const key = parseInt(document.getElementById('shiftKey').value);
-        const display = document.getElementById('resultDisplay');
-        const calcDisplay = document.getElementById('calculation');
+  const lines = [
+    { t:'c-gold',   v: 'def additive_cipher(text, key, mode):' },
+    { t:'c-gray',   v: '    # Z26 symmetric encryption' },
+    { t:'c-cyan',   v: '    result = []' },
+    { t:'c-cyan',   v: '    for ch in text.lower():' },
+    { t:'c-green',  v: '        if ch.isalpha():' },
+    { t:'c-cyan',   v: '            p = ord(ch) - 97' },
+    { t:'c-gold',   v: '            if mode == "encrypt":' },
+    { t:'c-cyan',   v: '                c = (p + key) % 26' },
+    { t:'c-gold',   v: '            else:' },
+    { t:'c-cyan',   v: '                c = (p - key + 26) % 26' },
+    { t:'c-green',  v: '            result.append(chr(c + 97))' },
+    { t:'c-gray',   v: '        else:' },
+    { t:'c-cyan',   v: '            result.append(ch)' },
+    { t:'c-gold',   v: '    return "".join(result)' },
+    { t:'c-gray',   v: '' },
+    { t:'c-purple', v: 'import hashlib, base64, secrets' },
+    { t:'c-gold',   v: 'KEY = secrets.randbelow(26)' },
+    { t:'c-cyan',   v: 'msg = "hello alice"' },
+    { t:'c-green',  v: 'enc = additive_cipher(msg, KEY, "encrypt")' },
+    { t:'c-cyan',   v: 'dec = additive_cipher(enc, KEY, "decrypt")' },
+    { t:'c-gray',   v: '# Verifying: dec == msg → True' },
+    { t:'c-gray',   v: '' },
+    { t:'c-purple', v: 'class CipherSystem:' },
+    { t:'c-gold',   v: '    ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"' },
+    { t:'c-cyan',   v: '    def __init__(self, key):' },
+    { t:'c-cyan',   v: '        self.key = key % 26' },
+    { t:'c-green',  v: '    def encrypt(self, plaintext):' },
+    { t:'c-cyan',   v: '        return additive_cipher(plaintext, self.key, "encrypt")' },
+    { t:'c-green',  v: '    def decrypt(self, ciphertext):' },
+    { t:'c-cyan',   v: '        return additive_cipher(ciphertext, self.key, "decrypt")' },
+    { t:'c-gray',   v: '' },
+    { t:'c-red',    v: '>>> SECURE CHANNEL ESTABLISHED' },
+    { t:'c-green',  v: '>>> KEY EXCHANGE COMPLETE [RSA-2048]' },
+    { t:'c-gold',   v: '>>> ALICE → BOB: encrypted payload' },
+    { t:'c-cyan',   v: '>>> SESSION ID: 0xF3A9C2D1E847B056' },
+    { t:'c-gray',   v: '>>> INTEGRITY CHECK: SHA-256 ✓' },
+    { t:'c-green',  v: '>>> AUTHENTICATION: PASSED' },
+    { t:'c-gold',   v: '>>> CIPHER MODE: ADDITIVE / Z26' },
+    { t:'c-gray',   v: '' },
+    { t:'c-purple', v: 'const crypto = require("crypto");' },
+    { t:'c-gold',   v: 'function caesarShift(text, n) {' },
+    { t:'c-cyan',   v: '  return text.replace(/[a-z]/gi, c => {' },
+    { t:'c-green',  v: '    const base = c <= "Z" ? 65 : 97;' },
+    { t:'c-cyan',   v: '    return String.fromCharCode(' },
+    { t:'c-gold',   v: '      ((c.charCodeAt(0) - base + n) % 26) + base);' },
+    { t:'c-cyan',   v: '  });' },
+    { t:'c-gold',   v: '}' },
+    { t:'c-gray',   v: '' },
+    { t:'c-red',    v: '// BRUTE FORCE PROTECTION: ENABLED' },
+    { t:'c-green',  v: '// ENCRYPTION ROUNDS: 1' },
+    { t:'c-cyan',   v: '// KEY SPACE: Z26 (26 possible keys)' },
+    { t:'c-gold',   v: '// ALICE PUBLIC KEY: verified ✓' },
+    { t:'c-gray',   v: '// TIMESTAMP: ' + new Date().toISOString() },
+  ];
 
-        if (!text || isNaN(key)) {
-            display.innerText = "Error: Please enter text and key!";
-            return;
-        }
+  const COL_W   = 330;
+  const numCols = Math.ceil(W / COL_W) + 1;
 
-        let result = "";
-        let steps = mode === 'encrypt' ? "Encryption Steps (P → C):\n" : "Decryption Steps (C → P):\n";
+  for (let col = 0; col < numCols; col++) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'term-col';
+    wrapper.style.left = (col * COL_W - 10) + 'px';
 
-        for (let i = 0; i < text.length; i++) {
-            let c = text[i];
-            if (c >= 'a' && c <= 'z') {
-                let p = c.charCodeAt(0) - 97;
-                let resNum;
-                
-                if (mode === 'encrypt') {
-                    resNum = (p + key) % 26;
-                } else {
-                    resNum = (p - key + 26) % 26;
-                }
+    // duration: stagger each column
+    const dur = 28 + col * 4 + Math.random() * 8;
+    wrapper.style.animationDuration = dur + 's';
+    wrapper.style.animationDelay    = -(Math.random() * dur) + 's';
 
-                let resChar = String.fromCharCode(resNum + 97);
-                steps += `${c}(${p}) ${mode === 'encrypt' ? '+' : '-'} ${key} mod 26 = ${resNum} → ${resChar}\n`;
-                result += resChar;
-            } else {
-                result += c;
-            }
-        }
+    // Build 2× the lines so seamless loop works
+    const pool = [...lines, ...lines];
+    pool.forEach((line, i) => {
+      const div = document.createElement('div');
+      div.className = 'term-line ' + line.t + (i % 7 === 0 ? ' hl' : '');
+      div.textContent = line.v || '\u00a0';
+      wrapper.appendChild(div);
+    });
 
-        if (mode === 'encrypt') {
-            display.innerHTML = `Ciphertext (C): <br> <span style="font-size: 1.2em; color: #d35400;">${result}</span>`;
-        } else {
-            display.innerHTML = `Plaintext (P): <br> <span style="font-size: 1.2em; color: #1c5980;">${result}</span>`;
-        }
+    container.appendChild(wrapper);
+  }
+})();
 
-        inputField.value = result;
+/* ══════════════════════════════════════════════════
+   CIPHER LOGIC — unchanged
+══════════════════════════════════════════════════ */
+let lastSteps  = "";
+let lastMode   = null;
+let lastResult = "";
 
-        lastSteps = steps;
-        calcDisplay.innerText = lastSteps;
+function onInputChange() {
+  lastMode   = null;
+  lastResult = "";
+  document.getElementById('encBtn').disabled = false;
+  document.getElementById('decBtn').disabled = false;
+  document.getElementById('hintText').textContent = "";
+}
+
+function processCipher(mode) {
+  const display     = document.getElementById('resultDisplay');
+  const calcDisplay = document.getElementById('calculation');
+  const hint        = document.getElementById('hintText');
+  const key         = parseInt(document.getElementById('shiftKey').value);
+  const rawText     = (lastResult !== "" ? lastResult : document.getElementById('userInput').value).toLowerCase();
+
+  if (!rawText || isNaN(key)) {
+    display.className = 'result';
+    display.innerText = "⚠  Please enter a message and a valid key.";
+    return;
+  }
+
+  let result = "";
+  let steps  = mode === 'encrypt'
+    ? "ENCRYPTION  ( P → C )\n" + "─".repeat(32) + "\n"
+    : "DECRYPTION  ( C → P )\n" + "─".repeat(32) + "\n";
+
+  for (let i = 0; i < rawText.length; i++) {
+    const c = rawText[i];
+    if (c >= 'a' && c <= 'z') {
+      const p      = c.charCodeAt(0) - 97;
+      const resNum = mode === 'encrypt' ? (p + key) % 26 : (p - key + 26) % 26;
+      const resChar = String.fromCharCode(resNum + 97);
+      steps  += `${c}(${p}) ${mode === 'encrypt' ? '+' : '-'} ${key} mod 26 = ${resNum}  →  ${resChar}\n`;
+      result += resChar;
+    } else {
+      result += c;
     }
+  }
 
-    function toggleCalc() {
-        const box = document.getElementById('calculation');
-        box.style.display = (box.style.display === "block") ? "none" : "block";
-        if (box.style.display === "block" && !lastSteps) {
-            box.innerText = "No calculation steps available yet.";
-        }
-    }
+  display.className = 'result active';
+  if (mode === 'encrypt') {
+    display.innerHTML = `<span class="rtag">Ciphertext ( C )</span><span class="rval enc">${result}</span>`;
+    document.getElementById('encBtn').disabled = true;
+    hint.textContent = "↳ Encrypted. Modify message to encrypt again.";
+  } else {
+    display.innerHTML = `<span class="rtag">Plaintext ( P )</span><span class="rval dec">${result}</span>`;
+    document.getElementById('decBtn').disabled = true;
+    hint.textContent = "↳ Decrypted. Modify message to decrypt again.";
+  }
+
+  lastResult = result;
+  lastMode   = mode;
+  lastSteps  = steps;
+  calcDisplay.innerText = lastSteps;
+}
+
+function toggleCalc() {
+  const box = document.getElementById('calculation');
+  const btn = document.querySelector('.calc-toggle');
+  const open = box.style.display === 'block';
+  box.style.display = open ? 'none' : 'block';
+  btn.textContent   = open ? '[ SHOW CALCULATION STEPS ]' : '[ HIDE CALCULATION STEPS ]';
+  if (!open && !lastSteps) box.innerText = "No calculation steps yet.";
+}
 </script>
-
 </body>
 </html>
